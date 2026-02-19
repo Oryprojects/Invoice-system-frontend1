@@ -1,0 +1,35 @@
+version: "3.8"
+
+services:
+
+  mongo:
+    image: mongo:6
+    container_name: invoice-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build: ./backend
+    image: kamalhasanp/invoice-system:backend-1.0
+    container_name: invoice-backend
+    ports:
+      - "8085:8085"
+    environment:
+      - SPRING_DATA_MONGODB_URI=mongodb://mongo:27017/Invoice-System
+      - PORT=8085
+    depends_on:
+      - mongo
+
+  frontend:
+    build: .
+    image: kamalhasanp/invoice-system:frontend-1.0
+    container_name: invoice-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
